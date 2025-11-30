@@ -1,0 +1,4 @@
+FROM eclipse-temurin:11-jre
+WORKDIR /app
+COPY target/rabbitmq-lab-1.0.0-jar-with-dependencies.jar app.jar
+CMD ["java", "-cp", "app.jar", "com.example.WorkerApp"]

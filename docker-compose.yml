@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    networks:
+      - app-network
+
+  producer:
+    build:
+      context: .
+      dockerfile: Dockerfile-producer
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    networks:
+      - app-network
+    restart: on-failure
+
+  worker1:
+    build:
+      context: .
+      dockerfile: Dockerfile-worker
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - WORKER_ID=worker-1
+    networks:
+      - app-network
+    restart: on-failure
+
+  worker2:
+    build:
+      context: .
+      dockerfile: Dockerfile-worker
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - WORKER_ID=worker-2
+    networks:
+      - app-network
+    restart: on-failure
+
+  worker3:
+    build:
+      context: .
+      dockerfile: Dockerfile-worker
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - WORKER_ID=worker-3
+    networks:
+      - app-network
+    restart: on-failure
+
+networks:
+  app-network:
+    driver: bridge
